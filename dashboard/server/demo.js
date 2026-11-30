@@ -122,6 +122,13 @@ function demo() {
       school:  { total: 6155,  todayNew: 13 },
       dean:    { total: 2182,  todayNew: 1 },
       teacher: { total: 16898, todayNew: 3 }
+    },
+    contracts: {
+      total: 2468,
+      signed: 1972,
+      unsigned: 496,
+      noSecond: 118,
+      signRate: 79.9
     }
   };
 }

@@ -591,6 +591,28 @@ async function loadPopStats(connection) {
   };
 }
 
+/** 中下2：合同签署情况（state=0 未签署 / state=1 已签署；first_school_id 甲方，second_school_id 乙方，0 表示未落校区） */
+async function loadContracts(connection) {
+  const [rows] = await connection.query(
+    'SELECT COUNT(*) AS total, ' +
+    'COALESCE(SUM(state = 1), 0) AS signed_count, ' +
+    'COALESCE(SUM(state = 0), 0) AS unsigned_count, ' +
+    'COALESCE(SUM(second_school_id = 0), 0) AS no_second ' +
+    'FROM de_school_contracts WHERE state IN (0, 1)'
+  );
+  const r = rows[0] || {};
+  const total = Number(r.total) || 0;
+  const signed = Number(r.signed_count) || 0;
+  const unsigned = Number(r.unsigned_count) || 0;
+  return {
+    total: total,
+    signed: signed,
+    unsigned: unsigned,
+    noSecond: Number(r.no_second) || 0,
+    signRate: total ? Math.round(signed * 1000 / total) / 10 : 0
+  };
+}
+
 async function loadMetrics() {
   if (!DB.host) return demo();
 
@@ -659,6 +681,11 @@ async function loadMetrics() {
       data.popStats = await loadPopStats(db);
     } catch (psErr) {
       console.error('[db] pop-stats query failed:', psErr.message);
+    }
+    try {
+      data.contracts = await loadContracts(db);
+    } catch (ctErr) {
+      console.error('[db] contract query failed:', ctErr.message);
     }
     data.source = 'db';
     data.updatedAt = new Date().toISOString();
